@@ -816,11 +816,12 @@ function renderArenaBorder() {
   ctx.strokeRect(l, t, r - l, b - t);
   ctx.shadowBlur = 0;
 
-  // Corner accents
+  // Corner accents (pulsing)
   const cornerLen = 20;
-  ctx.strokeStyle = "rgba(0,255,255,0.5)";
+  const cornerAlpha = 0.48 + Math.sin(bgTime * 3) * 0.18;
+  ctx.strokeStyle = `rgba(0,255,255,${cornerAlpha.toFixed(2)})`;
   ctx.lineWidth = 2;
-  ctx.shadowColor = "rgba(0,255,255,0.4)";
+  ctx.shadowColor = "rgba(0,255,255,0.45)";
   ctx.shadowBlur = 8;
   // TL
   ctx.beginPath(); ctx.moveTo(l, t + cornerLen); ctx.lineTo(l, t); ctx.lineTo(l + cornerLen, t); ctx.stroke();
@@ -829,7 +830,7 @@ function renderArenaBorder() {
   // BL
   ctx.beginPath(); ctx.moveTo(l, b - cornerLen); ctx.lineTo(l, b); ctx.lineTo(l + cornerLen, b); ctx.stroke();
   // BR
-  ctx.beginPath(); ctx.moveTo(r - cornerLen, b); ctx.lineTo(r, b); ctx.lineTo(r, b + cornerLen); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(r - cornerLen, b); ctx.lineTo(r, b); ctx.lineTo(r, b - cornerLen); ctx.stroke();
   ctx.shadowBlur = 0;
 }
 
