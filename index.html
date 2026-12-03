@@ -1527,6 +1527,20 @@ function checkCollisions() {
       player.x = Math.max(ARENA.left + player.radius, Math.min(ARENA.right - player.radius, player.x));
       player.y = Math.max(ARENA.top + player.radius, Math.min(ARENA.bottom - player.radius, player.y));
     }
+
+    // Keep enemies from hiding inside cyber-blockers
+    for (const e of enemies) {
+      if (circleRectOverlap(e.x, e.y, e.radius, o.x, o.y, o.w, o.h)) {
+        const nearX = Math.max(o.x, Math.min(e.x, o.x + o.w));
+        const nearY = Math.max(o.y, Math.min(e.y, o.y + o.h));
+        const dx = e.x - nearX, dy = e.y - nearY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > 0.001) {
+          e.x = nearX + (dx / dist) * (e.radius + 1);
+          e.y = nearY + (dy / dist) * (e.radius + 1);
+        }
+      }
+    }
   }
 }
 
