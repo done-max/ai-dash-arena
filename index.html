@@ -920,6 +920,7 @@ function updatePlayer(dt) {
     player.dashDirX = player.lastMoveX;
     player.dashDirY = player.lastMoveY;
     player.dashHitIds.clear();
+    game.dashesUsed++;
 
     AudioEngine.play("dash");
     triggerShake(3.5);
@@ -1704,6 +1705,7 @@ const game = {
   highScore: Storage.getHighScore(),
   killCount: 0,
   totalKills: 0,
+  dashesUsed: 0,
   timer: 0,
   totalTime: 0,
   spawnTimer: 0,
@@ -1723,6 +1725,7 @@ function resetGameFull() {
   game.score = 0;
   game.killCount = 0;
   game.totalKills = 0;
+  game.dashesUsed = 0;
   game.timer = 0;
   game.totalTime = 0;
   game.comboCount = 0;
@@ -1818,7 +1821,7 @@ function gameOver() {
   checkHighScore("go-record");
   document.getElementById("go-score").textContent = game.score;
   document.getElementById("go-stats").textContent =
-    `Enemies: ${game.totalKills}  •  Max Combo: x${game.maxCombo}  •  Time: ${formatTime(game.totalTime)}  •  Level ${game.level}  •  Best: ${game.highScore}`;
+    `Enemies: ${game.totalKills}  •  Dashes: ${game.dashesUsed}  •  Max Combo: x${game.maxCombo}  •  Time: ${formatTime(game.totalTime)}  •  Best: ${game.highScore}`;
   showOverlay("screen-gameover");
 }
 
@@ -1846,7 +1849,7 @@ function victory() {
   checkHighScore("vic-record");
   document.getElementById("vic-score").textContent = game.score;
   document.getElementById("vic-stats").textContent =
-    `All ${MAX_LEVEL} arenas cleared!  •  Enemies: ${game.totalKills}  •  Max Combo: x${game.maxCombo}  •  Time: ${formatTime(game.totalTime)}  •  Best: ${game.highScore}`;
+    `All ${MAX_LEVEL} arenas cleared!  •  Enemies: ${game.totalKills}  •  Dashes: ${game.dashesUsed}  •  Max Combo: x${game.maxCombo}  •  Time: ${formatTime(game.totalTime)}`;
   showOverlay("screen-victory");
 }
 
