@@ -1794,6 +1794,7 @@ const game = {
   comboTimer: 0,
   hitStopTimer: 0,
   damageFlashTimer: 0,
+  surgeFlashTimer: 0,
   tutorialStage: 0,
   milestoneTriggered: false,
   animFrameId: null,
@@ -1814,6 +1815,7 @@ function resetGameFull() {
   game.comboTimer = 0;
   game.hitStopTimer = 0;
   game.damageFlashTimer = 0;
+  game.surgeFlashTimer = 0;
   game.tutorialStage = 0;
   game.milestoneTriggered = false;
   game.spawnTimer = 0.4;
@@ -1841,6 +1843,7 @@ function resetLevelState() {
   game.comboTimer = 0;
   game.hitStopTimer = 0;
   game.damageFlashTimer = 0;
+  game.surgeFlashTimer = 0;
   game.tutorialStage = 0;
   game.milestoneTriggered = false;
   game.instructionTimer = 0;
@@ -1996,6 +1999,7 @@ function updateLevelProgression() {
     }
   } else if (lvl.milestoneAt && !game.milestoneTriggered && game.killCount >= lvl.milestoneAt) {
     game.milestoneTriggered = true;
+    game.surgeFlashTimer = 0.35;
     const bonus = game.level * 50;
     game.score += bonus;
     AudioEngine.play("milestone");
@@ -2081,6 +2085,7 @@ function update(dt) {
     }
   }
   if (game.damageFlashTimer > 0) game.damageFlashTimer = Math.max(0, game.damageFlashTimer - dt);
+  if (game.surgeFlashTimer > 0) game.surgeFlashTimer = Math.max(0, game.surgeFlashTimer - dt);
 
   updateLevelProgression();
   updatePlayer(dt);
@@ -2129,6 +2134,10 @@ function render() {
 
   if (game.damageFlashTimer > 0) {
     ctx.fillStyle = `rgba(255, 20, 60, ${(game.damageFlashTimer / 0.28 * 0.28).toFixed(3)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (game.surgeFlashTimer > 0) {
+    ctx.fillStyle = `rgba(170, 70, 255, ${(game.surgeFlashTimer / 0.35 * 0.22).toFixed(3)})`;
     ctx.fillRect(0, 0, W, H);
   }
 }
