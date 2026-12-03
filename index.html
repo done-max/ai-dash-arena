@@ -920,7 +920,11 @@ function updatePlayer(dt) {
   }
 
   // Cooldown & input buffer timers
+  const wasCooling = player.dashCooldownTimer > 0;
   if (player.dashCooldownTimer > 0) player.dashCooldownTimer = Math.max(0, player.dashCooldownTimer - dt);
+  if (wasCooling && player.dashCooldownTimer <= 0) {
+    spawnShockwave(player.x, player.y, 28, "#00ffff", 0.2);
+  }
   if (Input.dashBufferTimer > 0) Input.dashBufferTimer = Math.max(0, Input.dashBufferTimer - dt);
 
   // Dash activation (responsive buffered input)
