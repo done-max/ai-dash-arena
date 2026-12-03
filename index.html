@@ -388,6 +388,71 @@ const AudioEngine = (() => {
   return { play, getCtx, isMuted, toggleMute };
 })();
 
+// ==================== TETRIS THEME (KOROBEINIKI) BGM ====================
+const MusicEngine = (() => {
+  const N = {
+    E5:659.25, B4:493.88, C5:523.25, D5:587.33, A4:440.00, G4:392.00,
+    F5:698.46, A5:880.00, G5:783.99, E4:329.63, C4:261.63, A3:220.00,
+    E3:164.81, D4:293.66, B3:246.94, Gs4:415.30, R:0
+  };
+  // [leadFreq, bassFreq, beats] (1 beat = 0.21s ~ 142 BPM eighth-note grid)
+  const SCORE = [
+    [N.E5,N.E3,2],[N.B4,N.E3,1],[N.C5,N.E3,1],[N.D5,N.E3,2],[N.C5,N.E3,1],[N.B4,N.E3,1],
+    [N.A4,N.A3,2],[N.A4,N.A3,1],[N.C5,N.A3,1],[N.E5,N.A3,2],[N.D5,N.A3,1],[N.C5,N.A3,1],
+    [N.B4,N.Gs4,2],[N.B4,N.E3,1],[N.C5,N.E3,1],[N.D5,N.E3,2],[N.E5,N.E3,2],
+    [N.C5,N.A3,2],[N.A4,N.A3,2],[N.A4,N.A3,4],
+    [N.R,N.D4,1],[N.D5,N.D4,2],[N.F5,N.D4,1],[N.A5,N.D4,2],[N.G5,N.D4,1],[N.F5,N.D4,1],
+    [N.E5,N.C4,3],[N.C5,N.C4,1],[N.E5,N.C4,2],[N.D5,N.C4,1],[N.C5,N.C4,1],
+    [N.B4,N.E3,2],[N.B4,N.E3,1],[N.C5,N.E3,1],[N.D5,N.E3,2],[N.E5,N.E3,2],
+    [N.C5,N.A3,2],[N.A4,N.A3,2],[N.A4,N.A3,4],
+    // B section
+    [N.E5,N.E3,4],[N.C5,N.C4,4],[N.D5,N.B3,4],[N.B4,N.Gs4,4],
+    [N.C5,N.A3,4],[N.A4,N.A3,4],[N.Gs4,N.E3,4],[N.B4,N.E3,4],
+    [N.E5,N.E3,4],[N.C5,N.C4,4],[N.D5,N.B3,4],[N.B4,N.Gs4,4],
+    [N.C5,N.A3,2],[N.E5,N.A3,2],[N.A5,N.A3,4],[N.G5,N.E3,4],[N.R,N.E3,4]
+  ];
+  const BEAT_SEC = 0.21;
+  let idx = 0;
+  let timer = 0;
+
+  function playNote(freq, dur, type, vol) {
+    if (!freq || AudioEngine.isMuted()) return;
+    const a = AudioEngine.getCtx();
+    if (!a || a.state !== "running") return;
+    const now = a.currentTime;
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.92);
+    o.connect(g);
+    g.connect(a.destination);
+    o.start(now);
+    o.stop(now + dur);
+  }
+
+  function reset() {
+    idx = 0;
+    timer = 0;
+  }
+
+  function update(dt) {
+    if (AudioEngine.isMuted()) return;
+    timer -= dt;
+    if (timer <= 0) {
+      const [lead, bass, beats] = SCORE[idx];
+      const dur = beats * BEAT_SEC;
+      playNote(lead, dur, "square", 0.028);
+      playNote(bass, dur, "triangle", 0.032);
+      timer = dur;
+      idx = (idx + 1) % SCORE.length;
+    }
+  }
+
+  return { update, reset };
+})();
+
 // ==================== INPUT SYSTEM ====================
 const Input = {
   keys: {},
