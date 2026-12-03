@@ -790,6 +790,12 @@ function renderBackground() {
   for (let y = ARENA.top; y <= ARENA.bottom; y += gridSize) {
     ctx.beginPath(); ctx.moveTo(ARENA.left, y); ctx.lineTo(ARENA.right, y); ctx.stroke();
   }
+  ctx.fillStyle = "rgba(140,120,255,0.22)";
+  for (let x = ARENA.left; x <= ARENA.right; x += gridSize) {
+    for (let y = ARENA.top; y <= ARENA.bottom; y += gridSize) {
+      ctx.fillRect(x - 1, y - 1, 2, 2);
+    }
+  }
 
   // Subtle center arena emblem
   ctx.strokeStyle = "rgba(120,90,220,0.09)";
