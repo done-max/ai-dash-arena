@@ -1273,6 +1273,10 @@ function renderEnemies() {
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = "rgba(255, 136, 34, 0.45)";
+      ctx.beginPath();
+      ctx.arc(-r * 1.25, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     } else {
       // Magenta orbiter hex with orbiting satellite dots
