@@ -421,6 +421,11 @@ function onKeyUp(e) {
 }
 window.addEventListener("keydown", onKeyDown);
 window.addEventListener("keyup", onKeyUp);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && game.state === "PLAYING") {
+    togglePause();
+  }
+});
 
 function getKeyboardDir() {
   let dx = 0, dy = 0;
