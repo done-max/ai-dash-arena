@@ -134,8 +134,8 @@ canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%;}
     </div>
   </div>
 
-  <button id="mute-btn" class="icon-btn" title="Toggle Sound (M)">🔊</button>
-  <button id="pause-btn" class="icon-btn" style="display:none;" title="Pause (Esc / P)">❚❚</button>
+  <button id="mute-btn" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+  <button id="pause-btn" class="icon-btn" style="display:none;" title="Pause (Esc / P)" aria-label="Pause Game">❚❚</button>
 
   <!-- Instruction toast -->
   <div id="instruction-toast"></div>
@@ -220,7 +220,7 @@ canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%;}
       <div id="joystick-base"></div>
       <div id="joystick-knob"></div>
     </div>
-    <div id="dash-btn-mobile">DASH</div>
+    <div id="dash-btn-mobile" role="button" aria-label="Dash">DASH</div>
   </div>
 </div>
 
