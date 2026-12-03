@@ -399,6 +399,14 @@ const AudioEngine = (() => {
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
         o.start(now); o.stop(now + 0.34);
         break;
+      case "click":
+        o.type = "square";
+        o.frequency.setValueAtTime(720, now);
+        o.frequency.exponentialRampToValueAtTime(1080, now + 0.03);
+        g.gain.setValueAtTime(0.05, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        o.start(now); o.stop(now + 0.05);
+        break;
     }
   }
   return { play, getCtx, isMuted, toggleMute };
@@ -2309,8 +2317,9 @@ document.getElementById("btn-restart").addEventListener("click", () => { hideAll
 document.getElementById("btn-menu").addEventListener("click", () => { stopLoop(); goToMenu(); startIdleLoop(); });
 document.getElementById("btn-restart-vic").addEventListener("click", () => { hideAllOverlays(); startGame(); startLoop(); });
 document.getElementById("btn-menu-vic").addEventListener("click", () => { stopLoop(); goToMenu(); startIdleLoop(); });
-document.getElementById("pause-btn").addEventListener("click", (e) => { e.currentTarget.blur(); togglePause(); });
-document.getElementById("mute-btn").addEventListener("click", (e) => { e.currentTarget.blur(); AudioEngine.toggleMute(); });
+document.getElementById("pause-btn").addEventListener("click", (e) => { e.currentTarget.blur(); AudioEngine.play("click"); togglePause(); });
+document.getElementById("mute-btn").addEventListener("click", (e) => { e.currentTarget.blur(); AudioEngine.toggleMute(); AudioEngine.play("click"); });
+document.querySelectorAll(".btn").forEach(b => b.addEventListener("click", () => AudioEngine.play("click")));
 
 // ==================== INIT ====================
 resizeCanvas();
