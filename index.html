@@ -415,6 +415,11 @@ function onKeyDown(e) {
     e.preventDefault();
     if (!e.repeat) AudioEngine.toggleMute();
   }
+  if (e.code === "Enter" && !e.repeat) {
+    if (game.state === "START") { startGame(); startLoop(); }
+    else if (game.state === "TRANSITION") { beginLevel(); }
+    else if (game.state === "GAME_OVER" || game.state === "VICTORY") { hideAllOverlays(); startGame(); startLoop(); }
+  }
 }
 function onKeyUp(e) {
   Input.keys[e.code] = false;
