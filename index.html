@@ -292,6 +292,12 @@ const Storage = {
   },
   setMuted(val) {
     try { localStorage.setItem("dash_arena_muted", val ? "1" : "0"); } catch(e) {}
+  },
+  getBestLevel() {
+    try { return parseInt(localStorage.getItem("dash_arena_bestlevel") || "1", 10) || 1; } catch(e) { return 1; }
+  },
+  setBestLevel(val) {
+    try { localStorage.setItem("dash_arena_bestlevel", String(val)); } catch(e) {}
   }
 };
 
@@ -1703,6 +1709,7 @@ const game = {
   level: 1,
   score: 0,
   highScore: Storage.getHighScore(),
+  bestLevel: Storage.getBestLevel(),
   killCount: 0,
   totalKills: 0,
   dashesUsed: 0,
@@ -1804,6 +1811,10 @@ function togglePause() {
 
 function checkHighScore(badgeId) {
   const badge = document.getElementById(badgeId);
+  if (game.level > game.bestLevel) {
+    game.bestLevel = game.level;
+    Storage.setBestLevel(game.bestLevel);
+  }
   if (game.score > game.highScore) {
     game.highScore = game.score;
     Storage.setHighScore(game.highScore);
@@ -2054,7 +2065,7 @@ function updateMuteUI() {
 }
 
 function updateStartHighScore() {
-  document.getElementById("start-highscore").textContent = `Best Score: ${game.highScore}`;
+  document.getElementById("start-highscore").textContent = `Best Score: ${game.highScore}  •  Best Arena: ${game.bestLevel} / ${MAX_LEVEL}`;
 }
 
 function updateHUD() {
