@@ -1204,6 +1204,26 @@ function updateEnemies(dt) {
     e.x = Math.max(ARENA.left + e.radius, Math.min(ARENA.right - e.radius, e.x));
     e.y = Math.max(ARENA.top + e.radius, Math.min(ARENA.bottom - e.radius, e.y));
   }
+
+  // Soft separation so enemies don't stack completely on one spot
+  for (let i = 0; i < enemies.length; i++) {
+    const a = enemies[i];
+    if (!a.alive) continue;
+    for (let j = i + 1; j < enemies.length; j++) {
+      const b = enemies[j];
+      if (!b.alive) continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const minD = a.radius + b.radius + 2;
+      const dSq = dx * dx + dy * dy;
+      if (dSq > 0.001 && dSq < minD * minD) {
+        const d = Math.sqrt(dSq);
+        const push = (minD - d) * 0.35;
+        const nx = dx / d, ny = dy / d;
+        a.x -= nx * push; a.y -= ny * push;
+        b.x += nx * push; b.y += ny * push;
+      }
+    }
+  }
 }
 
 function renderEnemies() {
