@@ -426,6 +426,10 @@ document.addEventListener("visibilitychange", () => {
     togglePause();
   }
 });
+window.addEventListener("blur", () => {
+  Input.keys = {};
+  Input.dashBufferTimer = 0;
+});
 
 function getKeyboardDir() {
   let dx = 0, dy = 0;
