@@ -67,6 +67,15 @@ canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%;}
 .controls-info{display:grid;grid-template-columns:auto auto;gap:6px 22px;font-size:13px;color:#aab;margin:10px 0 18px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);padding:12px 22px;border-radius:8px;}
 .controls-info .key{color:#00ffff;font-weight:700;text-align:right;}
 
+/* Powerup choices between levels */
+.powerup-prompt{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#00ffff;font-weight:700;margin-bottom:10px;}
+#powerup-choices{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:660px;margin-bottom:16px;}
+.powerup-card{width:190px;padding:14px 12px;background:rgba(12,16,38,0.85);border:2px solid rgba(140,100,255,0.5);border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;transition:all 0.2s;color:#e0e4ff;}
+.powerup-card:hover{border-color:#00ffff;background:rgba(0,255,255,0.12);box-shadow:0 0 18px rgba(0,255,255,0.28);transform:translateY(-2px);}
+.powerup-icon{font-size:24px;line-height:1;}
+.powerup-title{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#ffdd44;}
+.powerup-desc{font-size:11px;color:#b0b8dd;line-height:1.4;}
+
 /* ===== INSTRUCTION TOAST ===== */
 #instruction-toast{position:absolute;top:128px;left:50%;transform:translateX(-50%);background:rgba(0,255,255,0.1);border:1px solid rgba(0,255,255,0.3);color:#00ffff;padding:10px 24px;border-radius:8px;font-size:14px;letter-spacing:1px;text-align:center;z-index:22;opacity:0;transition:opacity 0.5s;pointer-events:none;max-width:90%;}
 #instruction-toast.show{opacity:1;}
@@ -158,8 +167,10 @@ canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%;}
     <h2 style="color:#44ff88;">Level Complete!</h2>
     <div class="final-score" id="lc-score">0</div>
     <div class="stats" id="lc-stats"></div>
+    <div class="powerup-prompt">Choose 1 Powerup for Next Arena:</div>
+    <div id="powerup-choices"></div>
     <div class="btn-row">
-      <button class="btn" id="btn-next-level">Next Level</button>
+      <button class="btn secondary" id="btn-next-level">Skip Upgrade</button>
     </div>
   </div>
 
@@ -735,6 +746,12 @@ const player = {
   radius: CFG.PLAYER_RADIUS,
   speed: CFG.PLAYER_SPEED,
   hp: CFG.PLAYER_MAX_HP,
+  maxHp: CFG.PLAYER_MAX_HP,
+  // Upgrades
+  cooldownMult: 1,
+  speedMult: 1,
+  dashReachBonus: 0,
+  scoreMult: 1,
   // Dash
   dashing: false,
   dashTimer: 0,
@@ -751,14 +768,25 @@ const player = {
   pulsePhase: 0,
 };
 
-function resetPlayer() {
+function getEffectiveDashCooldown() {
+  return CFG.DASH_COOLDOWN * player.cooldownMult;
+}
+
+function resetPlayer(preserveProgress) {
   player.x = ARENA.cx;
   player.y = ARENA.cy;
   player.prevX = ARENA.cx;
   player.prevY = ARENA.cy;
   player.vx = 0;
   player.vy = 0;
-  player.hp = CFG.PLAYER_MAX_HP;
+  if (!preserveProgress) {
+    player.maxHp = CFG.PLAYER_MAX_HP;
+    player.hp = CFG.PLAYER_MAX_HP;
+    player.cooldownMult = 1;
+    player.speedMult = 1;
+    player.dashReachBonus = 0;
+    player.scoreMult = 1;
+  }
   player.dashing = false;
   player.dashTimer = 0;
   player.dashCooldownTimer = 0;
@@ -798,7 +826,7 @@ function updatePlayer(dt) {
     Input.dashBufferTimer = 0;
     player.dashing = true;
     player.dashTimer = CFG.DASH_DURATION;
-    player.dashCooldownTimer = CFG.DASH_COOLDOWN;
+    player.dashCooldownTimer = getEffectiveDashCooldown();
     player.invulnTimer = CFG.DASH_DURATION + CFG.DASH_INVULN_EXTRA;
     player.dashDirX = player.lastMoveX;
     player.dashDirY = player.lastMoveY;
@@ -812,8 +840,9 @@ function updatePlayer(dt) {
 
   if (player.dashing) {
     player.dashTimer -= dt;
-    player.vx = player.dashDirX * CFG.DASH_SPEED;
-    player.vy = player.dashDirY * CFG.DASH_SPEED;
+    const dSpeed = CFG.DASH_SPEED + player.dashReachBonus * 12;
+    player.vx = player.dashDirX * dSpeed;
+    player.vy = player.dashDirY * dSpeed;
 
     // Afterimage trail
     player.trail.push({ x: player.x, y: player.y, life: 0.24, maxLife: 0.24 });
@@ -853,8 +882,8 @@ function updatePlayer(dt) {
       }
     }
   } else {
-    player.vx = mx * player.speed;
-    player.vy = my * player.speed;
+    player.vx = mx * player.speed * player.speedMult;
+    player.vy = my * player.speed * player.speedMult;
   }
 
   if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
@@ -900,7 +929,7 @@ function renderPlayer() {
 
   // Subtle cooldown ring around player while recharging
   if (player.dashCooldownTimer > 0) {
-    const pct = 1 - player.dashCooldownTimer / CFG.DASH_COOLDOWN;
+    const pct = 1 - player.dashCooldownTimer / getEffectiveDashCooldown();
     ctx.strokeStyle = "rgba(0, 255, 255, 0.35)";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1266,7 +1295,7 @@ function checkCollisions() {
 
     if (player.dashing) {
       if (player.dashHitIds.has(e.id)) continue;
-      const hitDist = player.radius + e.radius + 4;
+      const hitDist = player.radius + e.radius + 4 + player.dashReachBonus;
       if (distToSegmentSq(e.x, e.y, player.prevX, player.prevY, player.x, player.y) < hitDist * hitDist) {
         player.dashHitIds.add(e.id);
         killEnemy(e);
@@ -1351,7 +1380,73 @@ const MAX_LEVEL = 10;
 function getKillPoints() {
   const lvl = LEVELS[game.level];
   const base = lvl ? lvl.basePoints : 10;
-  return game.milestoneTriggered ? base + 10 : base;
+  const raw = game.milestoneTriggered ? base + 10 : base;
+  return Math.round(raw * player.scoreMult);
+}
+
+// ==================== BETWEEN-LEVEL POWERUPS ====================
+const POWERUPS = [
+  {
+    id: "cooldown",
+    icon: "⚡",
+    title: "Overclock Core",
+    desc: "-15% Dash Cooldown",
+    apply() { player.cooldownMult = Math.max(0.45, player.cooldownMult * 0.85); }
+  },
+  {
+    id: "speed",
+    icon: "💨",
+    title: "Thruster Boost",
+    desc: "+12% Move Speed",
+    apply() { player.speedMult = Math.min(1.8, player.speedMult + 0.12); }
+  },
+  {
+    id: "reach",
+    icon: "💠",
+    title: "Phase Nova",
+    desc: "+4px Dash Reach & Speed",
+    apply() { player.dashReachBonus = Math.min(16, player.dashReachBonus + 4); }
+  },
+  {
+    id: "heal",
+    icon: "❤️",
+    title: "Nano Repair",
+    desc: "+1 Max HP & Full Heal",
+    apply() {
+      player.maxHp = Math.min(5, player.maxHp + 1);
+      player.hp = player.maxHp;
+    }
+  },
+  {
+    id: "score",
+    icon: "★",
+    title: "Score Amplifier",
+    desc: "+25% Kill Points",
+    apply() { player.scoreMult += 0.25; }
+  }
+];
+
+function renderPowerupChoices() {
+  const container = document.getElementById("powerup-choices");
+  container.innerHTML = "";
+  const pool = [...POWERUPS].sort(() => Math.random() - 0.5).slice(0, 3);
+  for (const p of pool) {
+    const card = document.createElement("button");
+    card.className = "powerup-card";
+    card.innerHTML = `
+      <span class="powerup-icon">${p.icon}</span>
+      <span class="powerup-title">${p.title}</span>
+      <span class="powerup-desc">${p.desc}</span>
+    `;
+    card.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      p.apply();
+      AudioEngine.play("milestone");
+      updateHUD();
+      goToNextLevel();
+    });
+    container.appendChild(card);
+  }
 }
 
 // ==================== LEVEL SYSTEM ====================
@@ -1555,7 +1650,7 @@ function resetGameFull() {
   shake.intensity = 0;
   shake.x = 0;
   shake.y = 0;
-  resetPlayer();
+  resetPlayer(false);
   Input.dashBufferTimer = 0;
   Input.keys = {};
 }
@@ -1578,7 +1673,7 @@ function resetLevelState() {
   shake.intensity = 0;
   shake.x = 0;
   shake.y = 0;
-  resetPlayer();
+  resetPlayer(true);
   initObstacles();
   Input.dashBufferTimer = 0;
 }
@@ -1636,7 +1731,7 @@ function levelComplete() {
   game.state = "LEVEL_COMPLETE";
   game.totalTime += game.timer;
   let healed = false;
-  if (player.hp < CFG.PLAYER_MAX_HP) {
+  if (player.hp < player.maxHp) {
     player.hp++;
     healed = true;
     updateHUD();
@@ -1645,6 +1740,7 @@ function levelComplete() {
   document.getElementById("lc-score").textContent = game.score;
   document.getElementById("lc-stats").textContent =
     `Level ${game.level} / ${MAX_LEVEL} cleared!  •  Enemies: ${game.killCount}  •  Time: ${formatTime(game.timer)}${healed ? "  •  +1 HP Restored!" : ""}`;
+  renderPowerupChoices();
   showOverlay("screen-level-complete");
 }
 
@@ -1871,7 +1967,7 @@ function updateHUD() {
 
   // Cooldown bar & status
   const cd = player.dashCooldownTimer;
-  const cdMax = CFG.DASH_COOLDOWN;
+  const cdMax = getEffectiveDashCooldown();
   const pct = cd > 0 ? Math.max(0, 1 - cd / cdMax) * 100 : 100;
   const bar = document.getElementById("cooldown-bar");
   const statusEl = document.getElementById("cooldown-status");
@@ -1889,15 +1985,15 @@ function updateHUD() {
 
   // Health pips
   const hpRow = document.getElementById("health-row");
-  if (hpRow.children.length !== CFG.PLAYER_MAX_HP) {
+  if (hpRow.children.length !== player.maxHp) {
     hpRow.innerHTML = "";
-    for (let i = 0; i < CFG.PLAYER_MAX_HP; i++) {
+    for (let i = 0; i < player.maxHp; i++) {
       const pip = document.createElement("div");
       pip.className = "health-pip";
       hpRow.appendChild(pip);
     }
   }
-  for (let i = 0; i < CFG.PLAYER_MAX_HP; i++) {
+  for (let i = 0; i < player.maxHp; i++) {
     hpRow.children[i].className = i < player.hp ? "health-pip" : "health-pip lost";
   }
 
