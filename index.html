@@ -991,6 +991,14 @@ function updatePlayer(dt) {
   } else {
     player.vx = mx * player.speed * player.speedMult;
     player.vy = my * player.speed * player.speedMult;
+    if ((Math.abs(mx) > 0.2 || Math.abs(my) > 0.2) && Math.random() < 0.25) {
+      spawnParticle(
+        player.x - player.lastMoveX * 10 + (Math.random() - 0.5) * 6,
+        player.y - player.lastMoveY * 10 + (Math.random() - 0.5) * 6,
+        -player.vx * 0.15, -player.vy * 0.15,
+        "#0088aa", 0.18, 2
+      );
+    }
   }
 
   if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
