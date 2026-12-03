@@ -1153,7 +1153,10 @@ function spawnEnemyOnEdge(speed, type) {
     const dx = x - player.x, dy = y - player.y;
     if (dx * dx + dy * dy > 150 * 150) break;
   }
-  enemies.push(createEnemy(x, y, speed, type));
+  const enemy = createEnemy(x, y, speed, type);
+  enemy.flashTimer = 0.25;
+  enemies.push(enemy);
+  spawnShockwave(x, y, 26, "#ff4466", 0.22);
 }
 
 function updateEnemies(dt) {
