@@ -1395,6 +1395,7 @@ function checkCollisions() {
 
         const basePts = getKillPoints();
         game.comboCount++;
+        if (game.comboCount > game.maxCombo) game.maxCombo = game.comboCount;
         game.comboTimer = CFG.COMBO_WINDOW;
         const comboBonus = game.comboCount > 1 ? game.comboCount * 5 : 0;
         const gained = basePts + comboBonus;
@@ -1707,6 +1708,7 @@ const game = {
   totalTime: 0,
   spawnTimer: 0,
   comboCount: 0,
+  maxCombo: 0,
   comboTimer: 0,
   hitStopTimer: 0,
   tutorialStage: 0,
@@ -1724,6 +1726,7 @@ function resetGameFull() {
   game.timer = 0;
   game.totalTime = 0;
   game.comboCount = 0;
+  game.maxCombo = 0;
   game.comboTimer = 0;
   game.hitStopTimer = 0;
   game.tutorialStage = 0;
@@ -1749,6 +1752,7 @@ function resetLevelState() {
   game.timer = 0;
   game.spawnTimer = 0.4;
   game.comboCount = 0;
+  game.maxCombo = 0;
   game.comboTimer = 0;
   game.hitStopTimer = 0;
   game.tutorialStage = 0;
@@ -1814,7 +1818,7 @@ function gameOver() {
   checkHighScore("go-record");
   document.getElementById("go-score").textContent = game.score;
   document.getElementById("go-stats").textContent =
-    `Enemies defeated: ${game.totalKills}  •  Time: ${formatTime(game.totalTime)}  •  Level ${game.level}  •  Best: ${game.highScore}`;
+    `Enemies: ${game.totalKills}  •  Max Combo: x${game.maxCombo}  •  Time: ${formatTime(game.totalTime)}  •  Level ${game.level}  •  Best: ${game.highScore}`;
   showOverlay("screen-gameover");
 }
 
@@ -1842,7 +1846,7 @@ function victory() {
   checkHighScore("vic-record");
   document.getElementById("vic-score").textContent = game.score;
   document.getElementById("vic-stats").textContent =
-    `All ${MAX_LEVEL} arenas cleared!  •  Total enemies: ${game.totalKills}  •  Total time: ${formatTime(game.totalTime)}  •  Best: ${game.highScore}`;
+    `All ${MAX_LEVEL} arenas cleared!  •  Enemies: ${game.totalKills}  •  Max Combo: x${game.maxCombo}  •  Time: ${formatTime(game.totalTime)}  •  Best: ${game.highScore}`;
   showOverlay("screen-victory");
 }
 
