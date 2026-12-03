@@ -1479,6 +1479,7 @@ function checkCollisions() {
       if (circlesOverlap(player.x, player.y, player.radius, e.x, e.y, e.radius)) {
         player.hp--;
         player.invulnTimer = CFG.INVULN_AFTER_HIT;
+        game.damageFlashTimer = 0.28;
         game.comboCount = 0;
         game.comboTimer = 0;
         player.consecutiveDashKills = 0;
@@ -1792,6 +1793,7 @@ const game = {
   maxCombo: 0,
   comboTimer: 0,
   hitStopTimer: 0,
+  damageFlashTimer: 0,
   tutorialStage: 0,
   milestoneTriggered: false,
   animFrameId: null,
@@ -1811,6 +1813,7 @@ function resetGameFull() {
   game.maxCombo = 0;
   game.comboTimer = 0;
   game.hitStopTimer = 0;
+  game.damageFlashTimer = 0;
   game.tutorialStage = 0;
   game.milestoneTriggered = false;
   game.spawnTimer = 0.4;
@@ -1837,6 +1840,7 @@ function resetLevelState() {
   game.maxCombo = 0;
   game.comboTimer = 0;
   game.hitStopTimer = 0;
+  game.damageFlashTimer = 0;
   game.tutorialStage = 0;
   game.milestoneTriggered = false;
   game.instructionTimer = 0;
@@ -2076,6 +2080,7 @@ function update(dt) {
       hideInstruction();
     }
   }
+  if (game.damageFlashTimer > 0) game.damageFlashTimer = Math.max(0, game.damageFlashTimer - dt);
 
   updateLevelProgression();
   updatePlayer(dt);
@@ -2121,6 +2126,11 @@ function render() {
   vigGrad.addColorStop(1, "rgba(0,0,0,0.45)");
   ctx.fillStyle = vigGrad;
   ctx.fillRect(0, 0, W, H);
+
+  if (game.damageFlashTimer > 0) {
+    ctx.fillStyle = `rgba(255, 20, 60, ${(game.damageFlashTimer / 0.28 * 0.28).toFixed(3)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
 }
 
 // ==================== HUD ====================
