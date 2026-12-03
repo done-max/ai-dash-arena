@@ -389,6 +389,16 @@ const AudioEngine = (() => {
         o.start(now); o.stop(now + 0.11);
         break;
       }
+      case "powerup":
+        o.type = "triangle";
+        o.frequency.setValueAtTime(587, now);
+        o.frequency.setValueAtTime(740, now + 0.06);
+        o.frequency.setValueAtTime(880, now + 0.12);
+        o.frequency.setValueAtTime(1175, now + 0.18);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        o.start(now); o.stop(now + 0.34);
+        break;
     }
   }
   return { play, getCtx, isMuted, toggleMute };
@@ -1621,7 +1631,7 @@ function renderPowerupChoices() {
     card.addEventListener("click", (e) => {
       e.currentTarget.blur();
       p.apply();
-      AudioEngine.play("milestone");
+      AudioEngine.play("powerup");
       updateHUD();
       goToNextLevel();
     });
