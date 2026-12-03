@@ -186,7 +186,7 @@ canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%;}
   <!-- VICTORY SCREEN -->
   <div class="overlay" id="screen-victory">
     <h1 style="color:#44ff88;text-shadow:0 0 20px rgba(68,255,136,0.5);font-size:clamp(28px,6vw,52px);">Victory!</h1>
-    <div class="subtitle">You conquered both arenas!</div>
+    <div class="subtitle">You conquered all 10 arenas!</div>
     <div class="new-record-badge" id="vic-record">NEW HIGH SCORE!</div>
     <div class="final-score" id="vic-score">0</div>
     <div class="stats" id="vic-stats"></div>
@@ -1135,37 +1135,58 @@ function createObstacle(x, y, w, h, vx, vy) {
 
 function initObstacles() {
   obstacles = [];
-  if (game.level !== 2) return;
+  const lvl = LEVELS[game.level];
+  const count = lvl && lvl.obstacleCount ? lvl.obstacleCount : 0;
+  if (count <= 0) return;
+
   const aw = ARENA.right - ARENA.left;
   const ah = ARENA.bottom - ARENA.top;
   const pad = 70; // Guaranteed clearance from walls so player is never trapped
+  const spdMult = lvl.obstacleSpeedMult || 1;
 
-  // Top horizontal moving blocker (upper band ~23% height)
-  const w1 = Math.min(92, aw * 0.16);
-  const obs1 = createObstacle(ARENA.left + aw * 0.25, ARENA.top + ah * 0.23, w1, 16, 68, 0);
-  obs1.boundsMinX = ARENA.left + pad;
-  obs1.boundsMaxX = ARENA.right - pad - w1;
-  obs1.boundsMinY = obs1.y;
-  obs1.boundsMaxY = obs1.y;
-  obstacles.push(obs1);
+  // 1: Top horizontal moving blocker (upper band ~22% height)
+  if (count >= 1) {
+    const w1 = Math.min(92, aw * 0.16);
+    const obs1 = createObstacle(ARENA.left + aw * 0.25, ARENA.top + ah * 0.22, w1, 16, 68 * spdMult, 0);
+    obs1.boundsMinX = ARENA.left + pad;
+    obs1.boundsMaxX = ARENA.right - pad - w1;
+    obs1.boundsMinY = obs1.y;
+    obs1.boundsMaxY = obs1.y;
+    obstacles.push(obs1);
+  }
 
-  // Bottom horizontal moving blocker (lower band ~77% height)
-  const w2 = Math.min(100, aw * 0.18);
-  const obs2 = createObstacle(ARENA.left + aw * 0.6, ARENA.top + ah * 0.77 - 16, w2, 16, -64, 0);
-  obs2.boundsMinX = ARENA.left + pad;
-  obs2.boundsMaxX = ARENA.right - pad - w2;
-  obs2.boundsMinY = obs2.y;
-  obs2.boundsMaxY = obs2.y;
-  obstacles.push(obs2);
+  // 2: Bottom horizontal moving blocker (lower band ~78% height)
+  if (count >= 2) {
+    const w2 = Math.min(100, aw * 0.18);
+    const obs2 = createObstacle(ARENA.left + aw * 0.6, ARENA.top + ah * 0.78 - 16, w2, 16, -64 * spdMult, 0);
+    obs2.boundsMinX = ARENA.left + pad;
+    obs2.boundsMaxX = ARENA.right - pad - w2;
+    obs2.boundsMinY = obs2.y;
+    obs2.boundsMaxY = obs2.y;
+    obstacles.push(obs2);
+  }
 
-  // Right-side vertical moving blocker (middle band 33%..67% height, disjoint from horizontal bands)
-  const h3 = Math.min(84, ah * 0.18);
-  const obs3 = createObstacle(ARENA.left + aw * 0.78, ARENA.top + ah * 0.45, 16, h3, 0, 56);
-  obs3.boundsMinX = obs3.x;
-  obs3.boundsMaxX = obs3.x;
-  obs3.boundsMinY = ARENA.top + ah * 0.32;
-  obs3.boundsMaxY = ARENA.bottom - ah * 0.32 - h3;
-  obstacles.push(obs3);
+  // 3: Right-side vertical moving blocker (middle band 32%..68% height, disjoint from horizontal bands)
+  if (count >= 3) {
+    const h3 = Math.min(84, ah * 0.18);
+    const obs3 = createObstacle(ARENA.left + aw * 0.78, ARENA.top + ah * 0.45, 16, h3, 0, 56 * spdMult);
+    obs3.boundsMinX = obs3.x;
+    obs3.boundsMaxX = obs3.x;
+    obs3.boundsMinY = ARENA.top + ah * 0.32;
+    obs3.boundsMaxY = ARENA.bottom - ah * 0.32 - h3;
+    obstacles.push(obs3);
+  }
+
+  // 4: Left-side vertical moving blocker (middle band 32%..68% height)
+  if (count >= 4) {
+    const h4 = Math.min(84, ah * 0.18);
+    const obs4 = createObstacle(ARENA.left + aw * 0.22 - 16, ARENA.top + ah * 0.45, 16, h4, 0, -56 * spdMult);
+    obs4.boundsMinX = obs4.x;
+    obs4.boundsMaxX = obs4.x;
+    obs4.boundsMinY = ARENA.top + ah * 0.32;
+    obs4.boundsMaxY = ARENA.bottom - ah * 0.32 - h4;
+    obstacles.push(obs4);
+  }
 }
 
 function updateObstacles(dt) {
@@ -1323,37 +1344,168 @@ function checkCollisions() {
   }
 }
 
+const MAX_LEVEL = 10;
+
 function getKillPoints() {
-  if (game.level === 1) return 10;
-  return game.milestoneTriggered ? 20 : 15;
+  const lvl = LEVELS[game.level];
+  const base = lvl ? lvl.basePoints : 10;
+  return game.milestoneTriggered ? base + 10 : base;
 }
 
 // ==================== LEVEL SYSTEM ====================
 const LEVELS = {
   1: {
     name: "Training Arena",
-    killTarget: 18,
+    desc: "Learn movement and dash timing against slow chasers.",
+    killTarget: 15,
+    basePoints: 10,
     spawnInterval: 2.3,
-    spawnIntervalMin: 1.35,
-    maxEnemies: 7,
+    spawnIntervalMin: 1.4,
+    maxEnemies: 6,
     enemySpeed: 58,
-    enemySpeedMax: 92,
-    rampTime: 45,
+    enemySpeedMax: 88,
+    obstacleCount: 0,
+    obstacleSpeedMult: 1,
     enemyTypes: ["chaser"],
     instruction: "STEP 1: Move with WASD / Arrows. Avoid touching red enemies!",
   },
   2: {
-    name: "Chaos Arena",
-    killTarget: 35,
-    milestoneAt: 25,
-    spawnInterval: 1.65,
-    spawnIntervalMin: 0.72,
-    maxEnemies: 16,
-    enemySpeed: 98,
-    enemySpeedMax: 162,
-    rampTime: 75,
+    name: "Neon Skirmish",
+    desc: "Dual horizontal cyber-blockers and agile orange flankers.",
+    killTarget: 20,
+    basePoints: 12,
+    spawnInterval: 1.85,
+    spawnIntervalMin: 1.15,
+    maxEnemies: 9,
+    enemySpeed: 80,
+    enemySpeedMax: 115,
+    obstacleCount: 2,
+    obstacleSpeedMult: 0.85,
+    enemyTypes: ["chaser", "chaser", "flanker"],
+    instruction: "Watch out for moving cyber-blockers and curving Flankers!",
+  },
+  3: {
+    name: "Cyber Crossfire",
+    desc: "Three moving blockers and faster flanking squads.",
+    killTarget: 24,
+    basePoints: 15,
+    spawnInterval: 1.7,
+    spawnIntervalMin: 0.98,
+    maxEnemies: 11,
+    enemySpeed: 92,
+    enemySpeedMax: 130,
+    obstacleCount: 3,
+    obstacleSpeedMult: 0.95,
+    enemyTypes: ["chaser", "flanker", "flanker"],
+    instruction: "Three blockers active! Chain dashes to build high combos!",
+  },
+  4: {
+    name: "Orbit Matrix",
+    desc: "Magenta Orbiters join the arena — watch your perimeter.",
+    killTarget: 28,
+    basePoints: 16,
+    spawnInterval: 1.55,
+    spawnIntervalMin: 0.9,
+    maxEnemies: 13,
+    enemySpeed: 100,
+    enemySpeedMax: 140,
+    obstacleCount: 3,
+    obstacleSpeedMult: 1.0,
     enemyTypes: ["chaser", "flanker", "orbiter"],
-    instruction: "Dodge moving cyber-blockers! Chain dashes for combo multipliers!",
+    instruction: "Magenta Orbiters circle your position — dash through their orbit!",
+  },
+  5: {
+    name: "Chaos Arena",
+    desc: "Mid-game milestone! Survive the Chaos Surge at 22 kills.",
+    killTarget: 32,
+    milestoneAt: 22,
+    basePoints: 18,
+    spawnInterval: 1.45,
+    spawnIntervalMin: 0.8,
+    maxEnemies: 15,
+    enemySpeed: 110,
+    enemySpeedMax: 155,
+    obstacleCount: 3,
+    obstacleSpeedMult: 1.1,
+    enemyTypes: ["chaser", "flanker", "orbiter"],
+    instruction: "CHAOS ARENA: Reach 22 kills to trigger the Mid-Game Surge!",
+  },
+  6: {
+    name: "Velocity Grid",
+    desc: "Four moving cyber-blockers box in the outer lanes.",
+    killTarget: 36,
+    basePoints: 20,
+    spawnInterval: 1.35,
+    spawnIntervalMin: 0.74,
+    maxEnemies: 16,
+    enemySpeed: 120,
+    enemySpeedMax: 165,
+    obstacleCount: 4,
+    obstacleSpeedMult: 1.15,
+    enemyTypes: ["chaser", "flanker", "orbiter"],
+    instruction: "Four blockers online! Use cooldown refunds from dash kills!",
+  },
+  7: {
+    name: "Crimson Swarm",
+    desc: "High-density waves with relentless pursuit speed.",
+    killTarget: 40,
+    basePoints: 22,
+    spawnInterval: 1.2,
+    spawnIntervalMin: 0.68,
+    maxEnemies: 18,
+    enemySpeed: 128,
+    enemySpeedMax: 175,
+    obstacleCount: 4,
+    obstacleSpeedMult: 1.2,
+    enemyTypes: ["chaser", "chaser", "flanker", "orbiter"],
+    instruction: "Dense swarm incoming — chain consecutive dashes to stay safe!",
+  },
+  8: {
+    name: "Phantom Gauntlet",
+    desc: "Fast flankers and orbiters dominate the arena.",
+    killTarget: 44,
+    basePoints: 25,
+    spawnInterval: 1.12,
+    spawnIntervalMin: 0.62,
+    maxEnemies: 19,
+    enemySpeed: 135,
+    enemySpeedMax: 185,
+    obstacleCount: 4,
+    obstacleSpeedMult: 1.3,
+    enemyTypes: ["flanker", "flanker", "orbiter", "chaser"],
+    instruction: "Heavy Flanker & Orbiter wave — keep moving between dashes!",
+  },
+  9: {
+    name: "Hyperdrive Sector",
+    desc: "Near-maximum velocity. Trigger Hyperdrive Surge at 34 kills!",
+    killTarget: 48,
+    milestoneAt: 34,
+    basePoints: 28,
+    spawnInterval: 1.05,
+    spawnIntervalMin: 0.56,
+    maxEnemies: 20,
+    enemySpeed: 145,
+    enemySpeedMax: 195,
+    obstacleCount: 4,
+    obstacleSpeedMult: 1.4,
+    enemyTypes: ["chaser", "flanker", "orbiter"],
+    instruction: "HYPERDRIVE SECTOR: One step from the Omega Core!",
+  },
+  10: {
+    name: "Omega Core",
+    desc: "The final arena. Reach 40 kills and survive the Omega Surge!",
+    killTarget: 55,
+    milestoneAt: 40,
+    basePoints: 30,
+    spawnInterval: 0.95,
+    spawnIntervalMin: 0.5,
+    maxEnemies: 22,
+    enemySpeed: 155,
+    enemySpeedMax: 210,
+    obstacleCount: 4,
+    obstacleSpeedMult: 1.5,
+    enemyTypes: ["chaser", "flanker", "orbiter"],
+    instruction: "FINAL ARENA — OMEGA CORE: Defeat 55 enemies for total victory!",
   },
 };
 
@@ -1481,10 +1633,16 @@ function gameOver() {
 function levelComplete() {
   game.state = "LEVEL_COMPLETE";
   game.totalTime += game.timer;
+  let healed = false;
+  if (player.hp < CFG.PLAYER_MAX_HP) {
+    player.hp++;
+    healed = true;
+    updateHUD();
+  }
   AudioEngine.play("levelup");
   document.getElementById("lc-score").textContent = game.score;
   document.getElementById("lc-stats").textContent =
-    `Level ${game.level} cleared!  •  Enemies: ${game.killCount}  •  Time: ${formatTime(game.timer)}`;
+    `Level ${game.level} / ${MAX_LEVEL} cleared!  •  Enemies: ${game.killCount}  •  Time: ${formatTime(game.timer)}${healed ? "  •  +1 HP Restored!" : ""}`;
   showOverlay("screen-level-complete");
 }
 
@@ -1495,21 +1653,21 @@ function victory() {
   checkHighScore("vic-record");
   document.getElementById("vic-score").textContent = game.score;
   document.getElementById("vic-stats").textContent =
-    `Total enemies: ${game.totalKills}  •  Total time: ${formatTime(game.totalTime)}  •  Best: ${game.highScore}`;
+    `All ${MAX_LEVEL} arenas cleared!  •  Total enemies: ${game.totalKills}  •  Total time: ${formatTime(game.totalTime)}  •  Best: ${game.highScore}`;
   showOverlay("screen-victory");
 }
 
 function goToNextLevel() {
-  if (game.level >= 2) {
+  if (game.level >= MAX_LEVEL) {
     victory();
     return;
   }
   game.level++;
   hideAllOverlays();
-  document.getElementById("trans-title").textContent = `Level ${game.level}`;
-  document.getElementById("trans-subtitle").textContent = LEVELS[game.level].name.toUpperCase();
-  document.getElementById("trans-desc").textContent =
-    "Faster enemies. Moving cyber-blockers. Reach 35 kills and survive the Final Surge!";
+  const nextLvl = LEVELS[game.level];
+  document.getElementById("trans-title").textContent = `Level ${game.level} / ${MAX_LEVEL}`;
+  document.getElementById("trans-subtitle").textContent = nextLvl.name.toUpperCase();
+  document.getElementById("trans-desc").textContent = nextLvl.desc || "Get ready for the next arena!";
   game.state = "TRANSITION";
   showOverlay("screen-transition");
 }
@@ -1536,6 +1694,9 @@ function goToMenu() {
 
 // ==================== DESIGNED LEVEL PROGRESSION & SPAWNING ====================
 function updateLevelProgression() {
+  const lvl = LEVELS[game.level];
+  if (!lvl) return;
+
   if (game.level === 1) {
     if (game.tutorialStage === 0 && (game.timer >= 2.2 || game.killCount >= 1)) {
       game.tutorialStage = 1;
@@ -1545,23 +1706,22 @@ function updateLevelProgression() {
       game.tutorialStage = 2;
       showInstruction("STEP 3: Chain dash kills quickly for COMBO multipliers!");
       game.instructionTimer = 4.5;
-    } else if (game.tutorialStage === 2 && game.killCount >= 10) {
+    } else if (game.tutorialStage === 2 && game.killCount >= 9) {
       game.tutorialStage = 3;
-      showInstruction("Watch out! Orange Flankers curve around your path!");
+      showInstruction("Keep dashing — clear 15 enemies to advance to Level 2!");
       game.instructionTimer = 4.0;
     }
-  } else if (game.level === 2) {
-    const milestone = LEVELS[2].milestoneAt;
-    if (!game.milestoneTriggered && game.killCount >= milestone) {
-      game.milestoneTriggered = true;
-      game.score += 100;
-      AudioEngine.play("milestone");
-      triggerShake(7);
-      spawnShockwave(player.x, player.y, 90, "#bb88ff", 0.4);
-      spawnPopup(player.x, player.y - 28, "FINAL SURGE +100!", "#ff44ff", 18);
-      showInstruction("FINAL SURGE! 10 kills left — 20 PTS per elimination!");
-      game.instructionTimer = 4.5;
-    }
+  } else if (lvl.milestoneAt && !game.milestoneTriggered && game.killCount >= lvl.milestoneAt) {
+    game.milestoneTriggered = true;
+    const bonus = game.level * 50;
+    game.score += bonus;
+    AudioEngine.play("milestone");
+    triggerShake(7);
+    spawnShockwave(player.x, player.y, 90, "#bb88ff", 0.4);
+    spawnPopup(player.x, player.y - 28, `SURGE +${bonus}!`, "#ff44ff", 18);
+    const remaining = lvl.killTarget - game.killCount;
+    showInstruction(`SURGE ACTIVE! ${remaining} kills left — +10 bonus PTS per kill!`);
+    game.instructionTimer = 4.5;
   }
 }
 
@@ -1581,28 +1741,22 @@ function updateSpawning(dt) {
         maxCap = 3;
         spd = 58;
         interval = 2.2;
-        pool = ["chaser"];
-      } else if (game.killCount < 10) {
+      } else if (game.killCount < 9) {
         maxCap = 5;
         spd = 72;
         interval = 1.75;
-        pool = ["chaser"];
       } else {
-        maxCap = 7;
-        spd = 88;
-        interval = 1.4;
-        pool = ["chaser", "chaser", "flanker"];
+        maxCap = 6;
+        spd = 86;
+        interval = 1.45;
       }
     } else {
       const ramp = Math.min(1, game.killCount / lvl.killTarget);
       spd = lvl.enemySpeed + (lvl.enemySpeedMax - lvl.enemySpeed) * ramp;
       interval = lvl.spawnInterval + (lvl.spawnIntervalMin - lvl.spawnInterval) * ramp;
-      if (game.killCount < 10) {
-        pool = ["chaser", "flanker"];
-      } else if (game.milestoneTriggered) {
-        maxCap = 18;
-        interval *= 0.82;
-        pool = ["chaser", "flanker", "orbiter"];
+      if (game.milestoneTriggered) {
+        maxCap += 2;
+        interval *= 0.84;
       }
     }
 
@@ -1656,7 +1810,7 @@ function update(dt) {
   // Check level completion
   const lvl = LEVELS[game.level];
   if (lvl && game.killCount >= lvl.killTarget) {
-    if (game.level >= 2) {
+    if (game.level >= MAX_LEVEL) {
       victory();
     } else {
       levelComplete();
@@ -1757,7 +1911,7 @@ function updateHUD() {
 
 function updateHUDLevel() {
   const lvl = LEVELS[game.level];
-  document.getElementById("hud-level-label").textContent = `Level ${game.level}`;
+  document.getElementById("hud-level-label").textContent = `Level ${game.level} / ${MAX_LEVEL}`;
   document.getElementById("hud-level-name").textContent = lvl ? lvl.name : "";
 }
 
