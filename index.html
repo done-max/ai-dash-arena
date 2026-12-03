@@ -1479,6 +1479,7 @@ function checkCollisions() {
       if (circlesOverlap(player.x, player.y, player.radius, e.x, e.y, e.radius)) {
         player.hp--;
         player.invulnTimer = CFG.INVULN_AFTER_HIT;
+        game.tookDamageThisLevel = true;
         game.damageFlashTimer = 0.28;
         game.comboCount = 0;
         game.comboTimer = 0;
@@ -1795,6 +1796,7 @@ const game = {
   hitStopTimer: 0,
   damageFlashTimer: 0,
   surgeFlashTimer: 0,
+  tookDamageThisLevel: false,
   tutorialStage: 0,
   milestoneTriggered: false,
   animFrameId: null,
@@ -1816,6 +1818,7 @@ function resetGameFull() {
   game.hitStopTimer = 0;
   game.damageFlashTimer = 0;
   game.surgeFlashTimer = 0;
+  game.tookDamageThisLevel = false;
   game.tutorialStage = 0;
   game.milestoneTriggered = false;
   game.spawnTimer = 0.4;
@@ -1844,6 +1847,7 @@ function resetLevelState() {
   game.hitStopTimer = 0;
   game.damageFlashTimer = 0;
   game.surgeFlashTimer = 0;
+  game.tookDamageThisLevel = false;
   game.tutorialStage = 0;
   game.milestoneTriggered = false;
   game.instructionTimer = 0;
@@ -1918,6 +1922,11 @@ function gameOver() {
 function levelComplete() {
   game.state = "LEVEL_COMPLETE";
   game.totalTime += game.timer;
+  let perfectBonus = 0;
+  if (!game.tookDamageThisLevel) {
+    perfectBonus = game.level * 50;
+    game.score += perfectBonus;
+  }
   let healed = false;
   if (player.hp < player.maxHp) {
     player.hp++;
@@ -1927,7 +1936,7 @@ function levelComplete() {
   AudioEngine.play("levelup");
   document.getElementById("lc-score").textContent = game.score;
   document.getElementById("lc-stats").textContent =
-    `Level ${game.level} / ${MAX_LEVEL} cleared!  •  Enemies: ${game.killCount}  •  Time: ${formatTime(game.timer)}${healed ? "  •  +1 HP Restored!" : ""}`;
+    `Level ${game.level} / ${MAX_LEVEL} cleared!  •  Enemies: ${game.killCount}  •  Time: ${formatTime(game.timer)}${perfectBonus ? `  •  NO-HIT +${perfectBonus}!` : ""}${healed ? "  •  +1 HP!" : ""}`;
   renderPowerupChoices();
   showOverlay("screen-level-complete");
 }
