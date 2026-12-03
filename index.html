@@ -1768,7 +1768,9 @@ function resetLevelState() {
 }
 
 function startGame() {
-  AudioEngine.getCtx();
+  const ctxAudio = AudioEngine.getCtx();
+  if (ctxAudio && ctxAudio.state === "suspended") ctxAudio.resume();
+  MusicEngine.reset();
   idleRunning = false;
   resetGameFull();
   game.state = "PLAYING";
@@ -1958,6 +1960,7 @@ function updateSpawning(dt) {
 // ==================== UPDATE ====================
 function update(dt) {
   updateBackground(dt);
+  MusicEngine.update(dt);
 
   // Hit-stop freeze-frame: brief impact pause while keeping input & effects responsive
   if (game.hitStopTimer > 0) {
