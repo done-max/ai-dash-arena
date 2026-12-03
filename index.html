@@ -1038,6 +1038,22 @@ function renderPlayer() {
     ctx.beginPath();
     ctx.arc(player.x, player.y, player.radius + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
     ctx.stroke();
+  } else if (!player.dashing) {
+    // Directional aim chevron when dash is READY
+    const ang = Math.atan2(player.lastMoveY, player.lastMoveX);
+    const tipX = player.x + player.lastMoveX * (player.radius + 14);
+    const tipY = player.y + player.lastMoveY * (player.radius + 14);
+    ctx.save();
+    ctx.translate(tipX, tipY);
+    ctx.rotate(ang);
+    ctx.strokeStyle = "rgba(0, 255, 255, 0.7)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-5, -4);
+    ctx.lineTo(2, 0);
+    ctx.lineTo(-5, 4);
+    ctx.stroke();
+    ctx.restore();
   }
 
   // Invuln flash when damaged
