@@ -1285,7 +1285,12 @@ function renderEnemies() {
       ctx.beginPath();
       ctx.arc(e.x, e.y, r * 0.3, 0, Math.PI * 2);
       ctx.fill();
-      // Orbiting satellites
+      // Orbiting ring & satellites
+      ctx.strokeStyle = "rgba(255, 110, 200, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, r * 1.35, e.phase * 2, e.phase * 2 + Math.PI * 1.4);
+      ctx.stroke();
       for (let k = 0; k < 2; k++) {
         const a = e.phase * 2.2 + k * Math.PI;
         const sx = e.x + Math.cos(a) * (r * 1.35);
