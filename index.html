@@ -407,6 +407,14 @@ const AudioEngine = (() => {
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
         o.start(now); o.stop(now + 0.05);
         break;
+      case "ready":
+        o.type = "sine";
+        o.frequency.setValueAtTime(1046, now);
+        o.frequency.exponentialRampToValueAtTime(1318, now + 0.04);
+        g.gain.setValueAtTime(0.04, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        o.start(now); o.stop(now + 0.07);
+        break;
     }
   }
   return { play, getCtx, isMuted, toggleMute };
@@ -942,6 +950,7 @@ function updatePlayer(dt) {
   if (player.dashCooldownTimer > 0) player.dashCooldownTimer = Math.max(0, player.dashCooldownTimer - dt);
   if (wasCooling && player.dashCooldownTimer <= 0) {
     spawnShockwave(player.x, player.y, 28, "#00ffff", 0.2);
+    AudioEngine.play("ready");
   }
   if (Input.dashBufferTimer > 0) Input.dashBufferTimer = Math.max(0, Input.dashBufferTimer - dt);
 
